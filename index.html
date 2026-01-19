@@ -1,104 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Club Gambling Table</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gambling Table</title>
     <style>
-        body { background: #1a1a1a; color: white; font-family: sans-serif; display: flex; justify-content: center; padding: 20px; }
-        .embed-card { background: #2f3136; border-left: 5px solid #7289da; padding: 20px; border-radius: 8px; width: 400px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
-        h2 { color: #ffffff; margin-top: 0; }
-        .input-group { margin-bottom: 15px; }
-        label { display: block; font-size: 12px; color: #b9bbbe; margin-bottom: 5px; }
-        input, select { width: 100%; padding: 8px; background: #202225; border: 1px solid #000; color: white; border-radius: 4px; }
-        .checkbox-group { display: flex; gap: 10px; font-size: 13px; }
-        button { width: 100%; padding: 10px; background: #43b581; border: none; color: white; font-weight: bold; cursor: pointer; border-radius: 4px; margin-top: 10px; }
-        button:hover { background: #3ca374; }
-        #result { margin-top: 20px; padding: 10px; background: #202225; border-radius: 4px; font-size: 14px; white-space: pre-line; display: none; }
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+        }
+        .card {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+            gap: 30px;
+            h2 {
+                margin: 0;
+            }
+        }
     </style>
 </head>
 <body>
+    <div class="card">
+        <h2>Gambling Table</h2>
+        <div class="input-grp">
+            <label for="tickets">Tickets to invest: </label>
+            <input type="number" name="tickets" id="tickets" class="mainInput">
+        </div>
+        <div class="input-group">
+            <label>Risk Level</label>
+            <select id="riskOption" class="mainInput">
+                <option value="1">Option 1 (High Risk)</option>
+                <option value="2">Option 2 (Medium Risk)</option>
+                <option value="3">Option 3 (Low Risk)</option>
+            </select>
+        </div>
+        <div class="checkbox-group">
+            <label><input type="radio" name="action" value="insure" class="mainInput">Insure (40%)</label>
+            <label><input type="radio" name="action" value="double" class="mainInput">Double Down</label>
+        </div>
+        <button onclick="play()" class="mainButton">Place Bet</button>
 
-<div class="embed-card">
-    <h2>🎲 Gambling Table</h2>
-    
-    <div class="input-group">
-        <label>BET AMOUNT (TOKENS)</label>
-        <input type="number" id="betAmount" placeholder="e.g. 100">
+        <div id="result"></div>
     </div>
-
-    <div class="input-group">
-        <label>SELECT RISK LEVEL</label>
-        <select id="riskOption">
-            <option value="1">Option 1 (High Risk)</option>
-            <option value="2">Option 2 (Medium Risk)</option>
-            <option value="3">Option 3 (Low Risk)</option>
-        </select>
-    </div>
-
-    <div class="checkbox-group">
-        <label><input type="checkbox" id="insure"> Insure (40%)</label>
-        <label><input type="checkbox" id="double"> Double Down</label>
-    </div>
-
-    <button onclick="play()">PLACE BET</button>
-
-    <div id="result"></div>
-</div>
-
-<script>
-    // This is the "Brain" logic we discussed earlier
+    <script>
     function play() {
-        const bet = parseFloat(document.getElementById('betAmount').value);
-        const option = document.getElementById('riskOption').value;
-        const insure = document.getElementById('insure').checked;
-        const double = document.getElementById('double').checked;
-        const resultDiv = document.getElementById('result');
+        const bet = +tickets.value
+        const option = riskOption.value
+        const action = document.querySelector('input[name="action"]:checked')
+        const result = document.getElementById('result')
 
-        if (!bet || bet <= 0) return alert("Enter a valid bet!");
+        if (!bet || bet <= 0) return result.innerHTML = '<font color="red">Please enter a valid bet.</font>'
+        if (!action) return result.innerHTML = '<font color="red">Please select an action.</font>'
 
-        // --- SIMULATED LOGIC ---
-        let multiplier = 0;
-        let roll = Math.random() * 100;
-        
-        // Simplified Logic for Option 1 as an example
-        if (option == "1") {
-            if (roll <= 10) multiplier = 5;
-            else if (roll <= 60) multiplier = 2;
-            else multiplier = 0;
-        } else if (option == "2") {
-            if (roll <= 20) multiplier = 3;
-            else if (roll <= 70) multiplier = 2;
-            else multiplier = 0.5;
-        } else {
-            if (roll <= 30) multiplier = 2;
-            else if (roll <= 70) multiplier = 1.5;
-            else multiplier = 0.75;
-        }
+        let roll = Math.random() * 100, m = 0
 
-        let finalMultiplier = multiplier;
-        if (double) finalMultiplier *= 2;
-        
-        // Apply Bonus/Tax for bets > 500
-        let modText = "";
+        if (option == 1) m = roll <= 10 ? 5 : roll <= 60 ? 2 : 0
+        else if (option == 2) m = roll <= 20 ? 3 : roll <= 70 ? 2 : 0.5
+        else m = roll <= 30 ? 2 : roll <= 70 ? 1.5 : 0.75
+
+        let fm = action.value === "double" ? m * 2 : m
+        let mod = ""
+
         if (bet > 500) {
-            let modRoll = Math.random();
-            if (modRoll > 0.6) { finalMultiplier *= 1.25; modText = "\n✨ BIDDER'S BONUS APPLIED!"; }
-            else if (modRoll < 0.4) { finalMultiplier *= 0.75; modText = "\n📉 BIDDER'S TAX APPLIED!"; }
+            let r = Math.random()
+            if (r > 0.6) { fm *= 1.25; mod = "\n✨ BIDDER'S BONUS APPLIED!" }
+            else if (r < 0.4) { fm *= 0.75; mod = "\n📉 BIDDER'S TAX APPLIED!" }
         }
 
-        let winnings = bet * finalMultiplier;
-        let logs = `Outcome Multiplier: ${multiplier}x`;
-        
-        if (insure && finalMultiplier < 1) {
-            winnings += (bet * 0.4);
-            logs += `\n🛡️ Insurance Recovered: ${bet * 0.4} tokens`;
+        let win = bet * fm
+        let log = `Outcome Multiplier: ${m}x`
+
+        if (action.value === "insure" && fm < 1) {
+            win += bet * 0.4
+            log += `\n🛡️ Insurance Recovered: ${bet * 0.4} tokens`
         }
 
-        // Show Result
-        resultDiv.style.display = "block";
-        resultDiv.innerHTML = `<strong>RESULT</strong>\n${logs}${modText}\n\n<strong>TOTAL TOKENS: ${winnings.toFixed(2)}</strong>`;
-        resultDiv.style.borderLeft = winnings >= bet ? "4px solid #43b581" : "4px solid #f04747";
+        result.style.display = "block"
+        result.style.color = win >= bet ? "#43b581" : "#f04747"
+        result.innerHTML = `<strong>RESULT</strong>\n${log}${mod}\n\n<strong><br>TOTAL TOKENS: ${win.toFixed(2)}</strong>`
     }
-</script>
+    </script>
 
 </body>
 </html>
